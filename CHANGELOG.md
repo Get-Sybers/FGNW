@@ -18,6 +18,13 @@ has no release tag yet.
 
 ## [Unreleased]
 
+### Changed — ghost9 template 0.1.5
+
+- **The GHOSTS server CT is created from the ghost9 template `v0.1.5`** (was `v0.1.4`), which
+  carries Debian's updates; GHOSTS stays 9.3.0. Remove the node's cached
+  `local:vztmpl/ghost9.tar` before the next deploy: `lxc_guest` pulls the image only when that
+  file is absent.
+
 ### Fixed — Packer plugin install survives GitHub asset-CDN 504s
 
 - **`scripts/install_ludus_packer.sh` fetches plugin binaries and checksums through the GitHub
