@@ -646,8 +646,8 @@ ludus_extensions:
     # template_version is the template release the marker inside the guest
     # (/etc/get-sybers-lxc-template) must carry; raise both together, and remove the
     # node's cached local:vztmpl/ghost9.tar first (lxc_guest pulls only when it is absent).
-    template_image: "ghcr.io/get-sybers/lxc/ghost9:v0.1.4"
-    template_version: "0.1.4"
+    template_image: "ghcr.io/get-sybers/lxc/ghost9:v0.1.5"
+    template_version: "0.1.5"
     # --- Ollama LLM backend, pulled from the range Nexus at deploy time ---------
     # This range runs the GHOSTS content engine on a local Ollama model. The ghost9
     # CT is internet-isolated on VLAN 90, so the Ollama binary and the gemma4:31b
