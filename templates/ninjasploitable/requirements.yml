@@ -5,10 +5,10 @@
 # internet, per the README):
 #   community.general -> apache2_module (enable php / rewrite / headers)
 #   ansible.mysql     -> mysql_user / mysql_db (root-passwordless + vulnerable_db)
-# ansible.builtin modules need no collection. Versions match the repo-wide pins in
-# the root requirements.yml (ansible-standards §9a: one exact version per entry).
+# ansible.builtin modules need no collection. Each entry is a release at its full
+# commit, from its own repository: a tag can be moved, a commit cannot.
 collections:
-  - name: community.general
-    version: "10.3.0"
-  - name: ansible.mysql
-    version: "5.2.0"
+  - name: git+https://github.com/ansible-collections/community.general.git
+    version: 7468bf30f2d6a27da91e824194cf6351f2aadaa4 # 10.3.0
+  - name: git+https://github.com/ansible-collections/ansible.mysql.git
+    version: e1dab232d60d82c1d2d452694a593d7cfc2a16f0 # 5.2.0

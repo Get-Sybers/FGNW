@@ -167,7 +167,7 @@ for r in sorted(cfg_roles):
     if r in task_roles:
         where = f"vendored  ansible/roles/{r}"
     elif r in req:
-        where = "declared in requirements.yml (pulled from Galaxy)"
+        where = "declared in requirements.yml (installed by Ludus)"
     else:
         where = "*** NOT VENDORED AND NOT DECLARED ***"
     print(f"  {r:<44} {where}")

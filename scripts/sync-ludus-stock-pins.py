@@ -68,6 +68,18 @@ GALAXY_VERSIONS = ("https://galaxy.ansible.com/api/v3/plugin/ansible/content/pub
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GENERATED = REPO_ROOT / "ansible/meta/ludus-stock-pins.generated.yml"
 PINS_DIR = REPO_ROOT / "ansible/meta/ludus-stock-pins"
+# A pin by commit says its release in the comment behind it: `version: <commit> # 1.2.3`.
+RELEASE = re.compile(r"^\s+version:\s*[\"']?([0-9a-f]{40})[\"']?[ \t]+#[ \t]*(v?\d+\.\d+\.\d+)[ \t]*$", re.MULTILINE)
+# The repositories that are not named as the collection they hold.
+NAMED = {"ansible-collection-mac": "geerlingguy.mac", "ansible-onepasswordconnect-collection": "onepassword.connect",
+         "lxc": "get_sybers.lxc", "ludus_windows_utils": "badsectorlabs.ludus_windows_utils"}
+def _named(entry: dict, releases: dict) -> tuple[str, str]:
+    """(name, version) of a requirement, for one by Git as for one by Galaxy, so both compare with the stock pins."""
+    name, version = str(entry["name"]), str(entry.get("version", ""))
+    if "://" in name:
+        repository = name.split("#", 1)[0].rstrip("/").rsplit("/", 1)[-1].removesuffix(".git").lower()
+        name = NAMED.get(repository, repository)
+    return name, releases.get(version, version)
 def pins_path(ref: str) -> Path:
     return PINS_DIR / f"{ref}.yml"
 def load_pins(ref: str) -> dict | None:
@@ -158,13 +170,9 @@ def _parse_lenient(text: str) -> tuple[dict, dict] | None:
         return None
     if not isinstance(doc, dict):
         return None
-    cols, roles = {}, {}
-    for entry in doc.get("collections") or []:
-        if isinstance(entry, dict) and "name" in entry:
-            cols[entry["name"]] = str(entry.get("version", ""))
-    for entry in doc.get("roles") or []:
-        if isinstance(entry, dict) and "name" in entry:
-            roles[entry["name"]] = str(entry.get("version", ""))
+    releases = dict(RELEASE.findall(text))
+    cols, roles = (dict(_named(entry, releases) for entry in doc.get(kind) or [] if isinstance(entry, dict) and "name" in entry)
+                   for kind in ("collections", "roles"))
     return (cols, roles) if (cols or roles) else None
 def _discover_requirements_files() -> list[Path]:
     out = []

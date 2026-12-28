@@ -25,6 +25,14 @@ has no release tag yet.
   `local:vztmpl/ghost9.tar` before the next deploy: `lxc_guest` pulls the image only when that
   file is absent.
 
+### Security — the Ludus server installs collections and roles by commit
+
+- **`blueprints/FGNW/requirements.yml` and the ninjasploitable template name the full commit of each release**, from its
+  own repository, so `ludus source add` asks no Galaxy server for them. `onepassword.connect`, which `get_sybers.lxc`
+  needs, is listed as well: Galaxy had fetched it unpinned. `chocolatey.chocolatey` is left to Ludus, which ships the
+  same release, because Git alone cannot install it.
+- `scripts/sync-ludus-stock-pins.py` compares such pins with stock Ludus by the release in the comment behind the commit.
+
 ### Fixed — Packer plugin install survives GitHub asset-CDN 504s
 
 - **`scripts/install_ludus_packer.sh` fetches plugin binaries and checksums through the GitHub
