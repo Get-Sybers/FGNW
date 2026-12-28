@@ -23,10 +23,6 @@ permissions: {}
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
-env:
-  # The toolchain pins live in test-requirements.txt (docs/04 §6); the hook
-  # versions in .pre-commit-config.yaml.
-  PREK_PIN: "0.5.5"
 jobs:
   lint:
     runs-on: ubuntu-24.04
@@ -59,7 +55,9 @@ jobs:
             prek-${{ runner.os }}-
       - name: Install prek
         run: |
-          python3 -m pip install --user "prek==$PREK_PIN"
+          # prek needs no other package, so its own lines of the list are enough here.
+          awk '/^prek==/ { mine = 1 } mine { print } mine && !/\\$/ { exit }' test-requirements.txt > "$RUNNER_TEMP/prek.txt"
+          python3 -m pip install --user --require-hashes -r "$RUNNER_TEMP/prek.txt"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: prek (all hooks, all files)
         # no-commit-to-branch guards developers against committing to main locally;
@@ -85,15 +83,15 @@ jobs:
           cache-dependency-path: test-requirements.txt
       - name: Install the pinned toolchain (test-requirements.txt)
         run: |
-          python3 -m pip install --user -r test-requirements.txt
+          python3 -m pip install --user --require-hashes -r test-requirements.txt
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Cache the pinned collections
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.ansible/collections
-          key: galaxy-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
+          key: collections-${{ runner.os }}-${{ hashFiles('requirements.yml', 'scripts/install-collections') }}
       - name: Install pinned collections (requirements.yml)
-        run: ansible-galaxy collection install -r requirements.yml -p ~/.ansible/collections
+        run: ./scripts/install-collections
       - name: The house gate (scripts/conform)
         run: ./scripts/conform
   all_green:

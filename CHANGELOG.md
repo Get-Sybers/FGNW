@@ -18,6 +18,19 @@ has no release tag yet.
 
 ## [Unreleased]
 
+### Security — what CI and the caches fetch is held to a checksum
+
+- **Python packages come with their checksums.** `test-requirements.txt` holds every package that comes along and is
+  compiled from `test-requirements.in`; pip takes nothing else. Dependabot raises both.
+- **The collections of the lint come from their repositories at a full commit** (`requirements.yml`), installed by
+  `scripts/install-collections` without asking a Galaxy server. `scripts/upgrade` raises the commits. That
+  `get_sybers.lxc` also needs `onepassword.connect` is written down now; Galaxy had fetched it unpinned.
+- **`nexus-cache-ghosts-universal.yml` builds from fixed sources:** the .NET SDK 10.0.405 with Microsoft's checksum, the
+  GHOSTS source at the commit of v9.3.0, the version the ghost9 server runs, and one version of Chrome for Testing with the
+  checksums of both files. It took the newest of each. What the Nexus serves already stays.
+- **The Exchange template checks .NET 4.8, Visual C++ 2013 and URL Rewrite against their published checksums.** None is
+  published for the UCMA runtime: `ex_ucma_sha256` takes one.
+
 ### Changed — ghost9 template 0.1.5
 
 - **The GHOSTS server CT is created from the ghost9 template `v0.1.5`** (was `v0.1.4`), which

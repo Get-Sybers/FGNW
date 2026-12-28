@@ -12,3 +12,9 @@ ex_dotnet_url: 'https://download.visualstudio.microsoft.com/download/pr/2d6bb6b2
 ex_vcredist_url: 'https://download.microsoft.com/download/2/E/6/2E61CFA4-993B-4DD4-91DA-3737CD5CD6E3/vcredist_x64.exe'
 ex_rewrite_url: 'https://download.microsoft.com/download/1/2/8/128E2E22-C1B9-44A4-BE2A-5859ED1D4592/rewrite_amd64_en-US.msi'
 ex_ucma_url: 'https://download.microsoft.com/download/2/C/4/2C47A5C1-A1F3-4843-B9FE-84C0032C61EC/UcmaRuntimeSetup.exe'
+# The checksums of the first three are those of microsoft/winget-pkgs and of the package netfx-4.8 of
+# Chocolatey, for these very addresses. Nobody publishes one for the last: with a value it is checked too.
+ex_dotnet_sha256: '68c9986a8dcc0214d909aa1f31bee9fb5461bb839edca996a75b08ddffc1483f'
+ex_vcredist_sha256: 'e554425243e3e8ca1cd5fe550db41e6fa58a007c74fad400274b128452f38fb8'
+ex_rewrite_sha256: '37342ff2f585f263f34f48e9de59eb1051d61015a8e967dbde4075716230a32a'
+ex_ucma_sha256: ''

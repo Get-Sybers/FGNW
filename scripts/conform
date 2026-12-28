@@ -46,7 +46,7 @@ done
 export ANSIBLE_COLLECTIONS_PATH="$WORK:${ANSIBLE_COLLECTIONS_PATH:-$HOME/.ansible/collections:/usr/share/ansible/collections}"
 if [[ ${CONFORM_INSTALL:-0} == 1 ]]; then
   step "install pinned dependencies (requirements.yml)"
-  mark ansible-galaxy collection install -r requirements.yml -p "$WORK"
+  mark scripts/install-collections "$WORK"
 fi
 step "yamllint (§16)"
 mark yamllint .

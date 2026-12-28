@@ -16,8 +16,8 @@ updates:
     labels: [dependencies, ci]
     commit-message:
       prefix: "chore(ci)"
-  - package-ecosystem: pip
-    # test-requirements.txt pins the lint and gate toolchain CI installs.
+  - package-ecosystem: uv
+    # test-requirements.txt is what CI installs, compiled from test-requirements.in with every checksum.
     directory: /
     schedule:
       interval: weekly

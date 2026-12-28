@@ -1,26 +1,35 @@
 ---
+# The collections of the lint and the syntax checks, each from its own repository at the full
+# commit of its release: a tag can be moved, a commit cannot. scripts/install-collections
+# installs them, and chocolatey.chocolatey, which Git alone cannot install.
 collections:
-  - name: ansible.utils
-    version: "5.1.2"
-  - name: community.general
-    version: "10.3.0"
-  - name: ansible.windows
-    version: "2.8.0"
-  - name: community.windows
-    version: "2.4.0"
-  - name: chocolatey.chocolatey
-    version: "1.5.3"
-  - name: microsoft.ad
-    version: "1.8.0"
-  - name: ansible.mysql
-    version: "5.2.0"
-  - name: badsectorlabs.ludus_windows_utils
-    version: "1.2.0"
+  - name: https://github.com/ansible-collections/ansible.utils.git
+    type: git
+    version: e213ad9a3c869068e32a602f20ae2454bbae5ff2 # 5.1.2
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: 7468bf30f2d6a27da91e824194cf6351f2aadaa4 # 10.3.0
+  - name: https://github.com/ansible-collections/ansible.windows.git
+    type: git
+    version: c3f26bb4fa1b3a08ee2c045d2fdd53e1df171d19 # 2.8.0
+  - name: https://github.com/ansible-collections/community.windows.git
+    type: git
+    version: ed54564dbf9139d984f3035c750d048dc684af11 # 2.4.0
+  - name: https://github.com/ansible-collections/microsoft.ad.git
+    type: git
+    version: 33d3397ff91b31f7fc5ed2713346f0e292e5d608 # 1.8.0
+  - name: https://github.com/ansible-collections/ansible.mysql.git
+    type: git
+    version: e1dab232d60d82c1d2d452694a593d7cfc2a16f0 # 5.2.0
+  - name: https://github.com/badsectorlabs/ludus_windows_utils.git
+    type: git
+    version: 37bd0ea6b492d2976da293cc3ca56bdd01403cb2 # 1.2.0
   # The blueprint's macOS plays (FGNW-mac-dev.yml) apply geerlingguy.mac.homebrew,
   # .mas and .dock; pinned here, as in blueprints/FGNW/requirements.yml, so the
   # lint and syntax check of those plays resolve the roles.
-  - name: geerlingguy.mac
-    version: "1.2.0"
+  - name: https://github.com/geerlingguy/ansible-collection-mac.git
+    type: git
+    version: e0982e42f2e70fe9fca14384e7bcb9457f5dbb0e # 1.2.0
   # Phase 1b of the FGNW blueprint runs get_sybers.lxc's deploy_ghost9_range play by its
   # collection-qualified name; the collection and its community.proxmox dependency are
   # installed for the lint and syntax checks. get_sybers.lxc 0.1.0 has no collection release
@@ -30,5 +39,10 @@ collections:
   - name: https://github.com/Get-Sybers/LXC.git
     type: git
     version: 695d377cb37b217277c5b4bba6ba6ea2b5c2b41f
-  - name: community.proxmox
-    version: "2.1.0"
+  # What get_sybers.lxc needs besides.
+  - name: https://github.com/1Password/ansible-onepasswordconnect-collection.git
+    type: git
+    version: d6be8aef45e224554f73422cecf71dc231edee82 # 2.4.0
+  - name: https://github.com/ansible-collections/community.proxmox.git
+    type: git
+    version: db51fb20d0188635f8a411e28acbdf87d08d0def # 2.1.0

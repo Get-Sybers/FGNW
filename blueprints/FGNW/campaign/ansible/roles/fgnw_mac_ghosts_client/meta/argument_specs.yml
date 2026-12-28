@@ -12,7 +12,7 @@ argument_specs:
     options:
       fgnw_mac_ghosts_client_version:
         type: str
-        default: v9.0.0
+        default: v9.3.0
         description: [GHOSTS version label (informational).]
       fgnw_mac_ghosts_client_nexus_base:
         type: str
@@ -33,10 +33,22 @@ argument_specs:
         type: str
         default: https://github.com/cmu-sei/GHOSTS.git
         description: [GHOSTS source the cache play builds the osx-x64 client from; used only by nexus-cache-ghosts-universal.yml.]
-      fgnw_mac_ghosts_client_chrome_channel:
+      fgnw_mac_ghosts_client_source_commit:
         type: str
-        default: Stable
-        description: [Chrome for Testing channel the cache play downloads; used only by the cache play.]
+        default: df099fb520a9c5d7b11a552148f79326f77a8d8a
+        description: [Full commit of that source, the one of release v9.3.0; used only by the cache play.]
+      fgnw_mac_ghosts_client_chrome_version:
+        type: str
+        default: 159.0.8154.112
+        description: [Version of Chrome for Testing and chromedriver the cache play downloads; used only by the cache play.]
+      fgnw_mac_ghosts_client_chrome_sha256:
+        type: str
+        default: 01d22a50096e9d46979845ec0b71ae54c2bc13334a474575ef7c7bd3f6c3a2dd
+        description: [SHA-256 of chrome-mac-x64.zip of that version. Raise it with the version.]
+      fgnw_mac_ghosts_client_chromedriver_sha256:
+        type: str
+        default: a5e7b2b5ed907cffa6f0526fd6b5a242f9b81be1e844794e41e6d548676a5f48
+        description: [SHA-256 of chromedriver-mac-x64.zip of that version. Raise it with the version.]
       fgnw_mac_ghosts_client_install_dir:
         type: str
         default: /usr/local/ghosts
