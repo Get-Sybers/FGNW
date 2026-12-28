@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# scripts/install-collections [folder]: the collections of requirements.yml, each from its own
+# repository at its commit. No Galaxy server is asked.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+dest="${1:-$HOME/.ansible/collections}"
+# The repository of chocolatey.chocolatey leaves its version to the build of a release. This is
+# the release that Ludus ships (ansible/meta/ludus-stock-pins.generated.yml).
+commit=981a9677b6ca07a5b0bc668c9f4410453ca54342 # 1.5.3
+version=1.5.3
+source="$(mktemp -d)"
+trap 'rm -rf -- "$source"' EXIT
+ansible-galaxy collection install --offline -r requirements.yml -p "$dest"
+git -C "$source" init -q
+git -C "$source" fetch -q --depth 1 https://github.com/chocolatey/chocolatey-ansible.git "$commit"
+git -C "$source" checkout -q FETCH_HEAD
+sed -i "s/{{ REPLACE_VERSION }}/$version/" "$source/chocolatey/galaxy.yml"
+ansible-galaxy collection install --offline --no-deps --force -p "$dest" "$source/chocolatey"

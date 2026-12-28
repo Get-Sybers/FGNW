@@ -29,7 +29,7 @@ jobs:
           cache: pip
           cache-dependency-path: test-requirements.txt
       - name: Install tooling
-        run: python3 -m pip install --user -r test-requirements.txt
+        run: python3 -m pip install --user --require-hashes -r test-requirements.txt
       - name: Re-derive the reference data from upstream main
         id: check
         run: |

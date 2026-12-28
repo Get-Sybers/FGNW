@@ -68,12 +68,14 @@
           ansible.windows.win_get_url:
             url: "{{ item['url'] }}"
             dest: "{{ ex_stage }}\\{{ item['name'] }}"
+            checksum: "{{ item['sha256'] | default(omit, true) }}"
+            checksum_algorithm: sha256
             force: false
           loop:
-            - { name: 'ndp48-x86-x64-allos-enu.exe', url: '{{ ex_dotnet_url }}' }
-            - { name: 'vcredist_x64.exe', url: '{{ ex_vcredist_url }}' }
-            - { name: 'rewrite_amd64_en-US.msi', url: '{{ ex_rewrite_url }}' }
-            - { name: 'UcmaRuntimeSetup.exe', url: '{{ ex_ucma_url }}' }
+            - { name: 'ndp48-x86-x64-allos-enu.exe', url: '{{ ex_dotnet_url }}', sha256: '{{ ex_dotnet_sha256 }}' }
+            - { name: 'vcredist_x64.exe', url: '{{ ex_vcredist_url }}', sha256: '{{ ex_vcredist_sha256 }}' }
+            - { name: 'rewrite_amd64_en-US.msi', url: '{{ ex_rewrite_url }}', sha256: '{{ ex_rewrite_sha256 }}' }
+            - { name: 'UcmaRuntimeSetup.exe', url: '{{ ex_ucma_url }}', sha256: '{{ ex_ucma_sha256 }}' }
           loop_control:
             label: "{{ item['name'] }}"
         - name: "Bake: install .NET Framework 4.8"

@@ -7,8 +7,8 @@ help:
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
 .PHONY: deps
 deps: ## install the pinned toolchain and collections
-	python3 -m pip install --quiet -r test-requirements.txt
-	ansible-galaxy collection install -r requirements.yml -p ~/.ansible/collections
+	python3 -m pip install --quiet --require-hashes -r test-requirements.txt
+	./scripts/install-collections
 .PHONY: lint
 lint: ## every prek hook on every file
 	prek run --all-files --show-diff-on-failure

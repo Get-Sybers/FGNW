@@ -23,6 +23,10 @@
     ncgu_pw_file: /opt/ludus/install/nexus-admin-password
     ncgu_workdir: "{{ lookup('ansible.builtin.env', 'HOME') }}/.FGNW-deploy/nexus-cache-ghosts"
     ncgu_api: "{{ ncgu_url }}/service/rest/v1/repositories/raw/hosted/{{ ncgu_repo }}"
+    # The SDK that builds the client. Microsoft publishes the checksum with each release:
+    # https://github.com/dotnet/core/blob/main/release-notes/10.0/releases.json
+    ncgu_dotnet_version: 10.0.405
+    ncgu_dotnet_sha512: 04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5
     ncgu_artifacts:
       - "{{ fgnw_mac_ghosts_client_tarball_name }}"
       - "{{ fgnw_mac_ghosts_client_chrome_zip }}"
@@ -55,39 +59,47 @@
     - name: Build the client and fetch the browser for the missing artifacts
       when: ncgu_missing | length > 0
       block:
+        - name: Fetch the .NET SDK (when the client's tarball is missing)
+          when: fgnw_mac_ghosts_client_tarball_name in ncgu_missing
+          ansible.builtin.get_url:
+            url: "https://builds.dotnet.microsoft.com/dotnet/Sdk/{{ ncgu_dotnet_version }}/dotnet-sdk-{{ ncgu_dotnet_version }}-linux-x64.tar.gz"
+            dest: "{{ ncgu_workdir }}/dotnet-sdk.tar.gz"
+            checksum: "sha512:{{ ncgu_dotnet_sha512 }}"
+            mode: "0600"
+
         - name: Build the osx-x64 Universal client from source (when its tarball is missing)
           when: fgnw_mac_ghosts_client_tarball_name in ncgu_missing
           ansible.builtin.shell: |
             set -euo pipefail
             cd '{{ ncgu_workdir }}'
-            export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-            [ -x dotnet/dotnet ] || { curl -sSL https://dot.net/v1/dotnet-install.sh -o di.sh; bash di.sh --channel 10.0 --install-dir "$PWD/dotnet"; }
-            [ -d ghosts-src/.git ] || git clone --depth 1 '{{ fgnw_mac_ghosts_client_source_repo }}' ghosts-src
-            rm -rf build
+            export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_NUGET_SIGNATURE_VERIFICATION=true
+            rm -rf dotnet ghosts-src build
+            mkdir dotnet
+            tar xzf dotnet-sdk.tar.gz -C dotnet
+            git init -q ghosts-src
+            git -C ghosts-src fetch -q --depth 1 '{{ fgnw_mac_ghosts_client_source_repo }}' '{{ fgnw_mac_ghosts_client_source_commit }}'
+            git -C ghosts-src checkout -q FETCH_HEAD
             ./dotnet/dotnet publish ghosts-src/src/Ghosts.Client.Universal/Ghosts.Client.Universal.csproj \
               -c Release -f net10.0 -r osx-x64 --self-contained true -p:PublishGeckoDriver=false -o build
             tar czf '{{ fgnw_mac_ghosts_client_tarball_name }}' -C build .
           args: { executable: /bin/bash, creates: "{{ ncgu_workdir }}/{{ fgnw_mac_ghosts_client_tarball_name }}" }
 
-        - name: Resolve Chrome for Testing download URLs (when Chrome/chromedriver are missing)
-          when: (fgnw_mac_ghosts_client_chrome_zip in ncgu_missing) or (fgnw_mac_ghosts_client_chromedriver_zip in ncgu_missing)
-          ansible.builtin.uri:
-            url: https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json
-            return_content: true
-          register: ncgu_cft
-
-        - name: Download Chrome + chromedriver (mac-x64) for the channel
-          when: item.1 in ncgu_missing
-          vars:
-            ncgu_dls: "{{ ncgu_cft.json.channels[fgnw_mac_ghosts_client_chrome_channel].downloads }}"
+        - name: Download Chrome for Testing + chromedriver (mac-x64)
+          when: item['artifact'] in ncgu_missing
           ansible.builtin.get_url:
-            url: "{{ (ncgu_dls[item.0] | selectattr('platform', 'equalto', 'mac-x64') | first).url }}"
-            dest: "{{ ncgu_workdir }}/{{ item.1 }}"
+            url: "https://storage.googleapis.com/chrome-for-testing-public/{{ fgnw_mac_ghosts_client_chrome_version }}/mac-x64/{{ item['file'] }}"
+            dest: "{{ ncgu_workdir }}/{{ item['artifact'] }}"
+            checksum: "sha256:{{ item['sha256'] }}"
             mode: "0644"
           loop:
-            - [chrome, "{{ fgnw_mac_ghosts_client_chrome_zip }}"]
-            - [chromedriver, "{{ fgnw_mac_ghosts_client_chromedriver_zip }}"]
-          loop_control: { label: "{{ item.1 }}" }
+            - file: chrome-mac-x64.zip
+              artifact: "{{ fgnw_mac_ghosts_client_chrome_zip }}"
+              sha256: "{{ fgnw_mac_ghosts_client_chrome_sha256 }}"
+            - file: chromedriver-mac-x64.zip
+              artifact: "{{ fgnw_mac_ghosts_client_chromedriver_zip }}"
+              sha256: "{{ fgnw_mac_ghosts_client_chromedriver_sha256 }}"
+          loop_control:
+            label: "{{ item['artifact'] }}"
 
         - name: Read the raw-hosted repository settings
           ansible.builtin.uri:

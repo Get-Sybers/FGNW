@@ -8,7 +8,7 @@
 # (Chrome for Testing + chromedriver) is downloaded, by campaign/ansible/nexus-cache-ghosts-universal.yml
 # (Phase 0, controller-side); all three land on the range Nexus raw-hosted tools/ path. This role
 # installs them from the Nexus, so the Mac needs no internet (pre- or post-containment).
-fgnw_mac_ghosts_client_version: v9.0.0
+fgnw_mac_ghosts_client_version: v9.3.0
 
 # Range Nexus raw-hosted source — the same tools/ path digger and thunderbird use. nexus_host /
 # nexus_port come from the range/infra environment (192.0.2.2 / 8081 are RFC-5737 placeholders).
@@ -18,10 +18,14 @@ fgnw_mac_ghosts_client_chrome_zip: chrome-mac-x64.zip
 fgnw_mac_ghosts_client_chromedriver_zip: chromedriver-mac-x64.zip
 
 # Upstream sources, consumed ONLY by nexus-cache-ghosts-universal.yml (never by this role, which
-# installs from the Nexus): the GHOSTS source to build the osx-x64 client, and the Chrome-for-Testing
-# channel for the matching Chrome + chromedriver.
+# installs from the Nexus): the GHOSTS source to build the osx-x64 client, at the commit of the
+# release that the ghost9 server runs, and one version of Chrome for Testing + chromedriver with
+# the checksums of both files.
 fgnw_mac_ghosts_client_source_repo: https://github.com/cmu-sei/GHOSTS.git
-fgnw_mac_ghosts_client_chrome_channel: Stable
+fgnw_mac_ghosts_client_source_commit: df099fb520a9c5d7b11a552148f79326f77a8d8a
+fgnw_mac_ghosts_client_chrome_version: 159.0.8154.112
+fgnw_mac_ghosts_client_chrome_sha256: 01d22a50096e9d46979845ec0b71ae54c2bc13334a474575ef7c7bd3f6c3a2dd
+fgnw_mac_ghosts_client_chromedriver_sha256: a5e7b2b5ed907cffa6f0526fd6b5a242f9b81be1e844794e41e6d548676a5f48
 
 fgnw_mac_ghosts_client_install_dir: /usr/local/ghosts
 # The published apphost is Ghosts.Client.Universal (NOT "ghosts" — the old plist ran a file that

@@ -40,7 +40,7 @@ jobs:
           cache-dependency-path: test-requirements.txt
       - name: Install the pinned toolchain (test-requirements.txt)
         run: |
-          python3 -m pip install --user -r test-requirements.txt
+          python3 -m pip install --user --require-hashes -r test-requirements.txt
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Lint the source against the Ludus conventions
         run: python3 scripts/ludus_source_lint.py --root . --format github
@@ -78,7 +78,7 @@ jobs:
           cache-dependency-path: test-requirements.txt
       - name: Install the pinned toolchain (test-requirements.txt)
         run: |
-          python3 -m pip install --user -r test-requirements.txt
+          python3 -m pip install --user --require-hashes -r test-requirements.txt
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: ludus-reference/ matches its recorded provenance commits
         # Re-derive from the exact upstream commits versions.json records (not
